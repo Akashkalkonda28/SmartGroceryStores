@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse groceries, build a basket, and try smart suggestions and stock tracking.">
+  <meta name="theme-color" content="#f9f7f0">
+  <title>Smart Grocery Store</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/store.css">
+  <script defer src="assets/store.js"></script>
+</head>
+<body data-store-api="">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap masthead">
+      <a class="brand" href="#shop" aria-label="Smart Grocery Store home"><span class="brand-mark" data-icon="brand"></span><span>Smart<span>Grocery</span><small>THE EVERYDAY MARKET</small></span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#shop" class="active" id="shopLink">Shop</a>
+        <a href="#orders" id="ordersLink">Orders</a>
+        <a href="#inventory" id="inventoryLink">Inventory</a>
+      </nav>
+      <div class="header-actions">
+        <button id="searchOpen" class="icon-button search-button" type="button" aria-label="Search groceries" title="Search groceries"><span data-icon="search"></span></button>
+        <button id="basketOpen" class="basket-button" type="button"><span data-icon="basket"></span><span class="basket-label">Basket</span><span id="basketCount" class="basket-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div id="shopPage">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span data-icon="sprout"></span> THE SMARTER WAY TO SHOP</p>
+          <h1 id="heroTitle">Fresh picks.<br><em>Smart shopping.</em></h1>
+          <p>From market-fresh fruit to pantry staples, find what you need and get smart suggestions as you shop.</p>
+          <a href="#groceries" class="primary-button">Shop groceries</a>
+        </div>
+        <div class="hero-image" role="img" aria-label="Fresh produce and eggs spilling from a grocery bag"></div>
+      </section>
+
+      <section id="groceries" class="groceries" aria-labelledby="groceryTitle">
+        <div class="section-heading">
+          <div><h2 id="groceryTitle">Shop the market</h2><p id="productCount" aria-live="polite">Loading groceries…</p></div>
+          <div class="filters">
+            <label class="search-field"><span data-icon="search"></span><span class="sr-only">Search products</span><input id="searchInput" type="search" placeholder="Search groceries"></label>
+            <label class="sort-field"><span class="sr-only">Sort products</span><select id="sortInput"><option value="featured">Featured</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option><option value="name">Name: A to Z</option></select><span data-icon="chevron"></span></label>
+          </div>
+        </div>
+        <div id="categories" class="categories" aria-label="Product categories"></div>
+        <div id="products" class="products"></div>
+      </section>
+    </div>
+
+    <section id="ordersPage" class="management" hidden aria-labelledby="ordersTitle">
+      <div class="page-heading"><p class="eyebrow"><span data-icon="receipt"></span> ORDER HISTORY</p><h1 id="ordersTitle">Your orders</h1><p>Review the orders you've placed and their pickup totals.</p></div>
+      <div id="orderList" class="management-content"></div>
+    </section>
+    <section id="inventoryPage" class="management" hidden aria-labelledby="inventoryTitle">
+      <div class="page-heading"><p class="eyebrow"><span data-icon="box"></span> STORE DASHBOARD</p><h1 id="inventoryTitle">Inventory</h1><p>Track available stock and restock groceries before they run out.</p></div>
+      <div id="inventoryStats" class="stats"></div>
+      <div class="inventory-panel"><div class="inventory-heading"><h2>Product stock</h2><label class="stock-toggle"><input id="lowStockOnly" type="checkbox"> Low stock only</label></div><div id="inventoryList" class="inventory-list"></div></div>
+    </section>
+  </main>
+
+  <footer class="footer wrap"><span><strong>Smart Grocery Store</strong> <span class="footer-dot">·</span> B.Tech mini project</span><span id="storeMode">Demo checkout · Indian rupees</span></footer>
+
+  <dialog id="basketDialog" class="basket-dialog" aria-labelledby="basketTitle"><div class="drawer">
+    <div class="drawer-heading"><h2 id="basketTitle">Your basket</h2><button id="basketClose" class="icon-button" type="button" aria-label="Close basket"><span data-icon="x"></span></button></div>
+    <div id="basketBody" class="basket-body"></div>
+    <div id="basketFooter" class="basket-footer"></div>
+  </div></dialog>
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
