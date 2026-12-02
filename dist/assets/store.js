@@ -2,6 +2,7 @@
 
 const icons = {
   brand: '<path d="M3 11h18l-2 10H5L3 11Zm5 0C7 6 5 5 2 4c5-1 9 1 10 7 1-6 5-8 10-7-3 1-5 2-6 7m-4-4V2m-4 13 1 3m7-3-1 3"/>',
+  user: '<circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a4.5 4.5 0 0 1 4.5-4.5h6a4.5 4.5 0 0 1 4.5 4.5v2"/>',
   basket: '<path d="M3 10h18l-2 10H5L3 10Zm4 0 5-6 5 6m-7 4v2m4-2v2"/>',
   search: '<circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
@@ -21,7 +22,13 @@ const icons = {
   box: '<path d="M3 7h18v13H3V7Zm0 0 3-3h12l3 3m-11 4h4"/>'
 };
 const categoryIcons = { All: 'grid', Fruits: 'fruit', Vegetables: 'carrot', 'Dairy & eggs': 'milk', Pantry: 'pantry', Snacks: 'snack', Deals: 'tag' };
-const colors = ['#f3e5b1', '#eed5ce', '#e6d9ea', '#dae5cd', '#dbe5c9', '#efe3c7', '#eed5bc', '#f0e5bd', '#ead5c7', '#efd5b4', '#e4d8e9', '#e8dcea'];
+const colors = [
+  '#f3e5b1', '#eed5ce', '#e6d9ea', '#dae5cd', '#dbe5c9', '#efe3c7',
+  '#eed5bc', '#f0e5bd', '#ead5c7', '#efd5b4', '#e4d8e9', '#e8dcea',
+  '#f2ccd4', '#f2d7c6', '#dce4d1', '#e5d6e9', '#dceadd', '#dce8ed',
+  '#eacbc1', '#f2e7d3', '#e7dbef', '#f0e0de', '#f1d7c6', '#dce5d3',
+  '#e3d6e7', '#f3e5b9', '#dbe6ed', '#efdadb', '#efe5d1', '#e6d9eb'
+];
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 const safe = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -31,7 +38,9 @@ const productById = id => state.products.find(product => product.id === id);
 const lowLimit = 5;
 const stockLimit = 999;
 const mode = document.body.dataset.storeApi;
-const storageKey = mode ? 'smart-grocery-course' : 'smart-grocery-demo';
+const accountStore = document.body.hasAttribute('data-store-accounts');
+const storageKey = mode && !accountStore ? 'smart-grocery-course' : 'smart-grocery-demo';
+const authEventKey = 'smart-grocery-account-change';
 
 function readStorage(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -44,6 +53,7 @@ function writeStorage(key, value) {
 }
 
 let demo = readStorage(`${storageKey}-store`, null);
+let demoCatalogRequest;
 let cart = readStorage(`${storageKey}-basket`, {});
 let category = 'All';
 let page = 'shop';
@@ -52,6 +62,8 @@ let hasLoaded = false;
 let basketError = '';
 let noticeTimer;
 let state = { products: [], orders: [] };
+let account;
+let pendingWrites = Promise.resolve();
 
 function announce(message) {
   $('notice').textContent = message;
@@ -70,32 +82,76 @@ function saveDemoState(next) {
   return demo;
 }
 
-async function storeRequest(path = '', payload) {
-  if (mode) {
-    const response = await fetch(mode + path, payload === undefined ? undefined : {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message ?? 'The store could not complete your request.');
-    return result;
-  }
-
-  let current = getDemoState();
-  if (!current) {
-    const response = await fetch('/assets/catalog.json');
-    if (!response.ok) throw new Error('The grocery catalog could not be loaded.');
-    demo = { products: await response.json(), orders: [] };
-    current = getDemoState();
-  }
-  if (!path) return current;
-  if (navigator.locks) {
-    return navigator.locks.request(`${storageKey}-write`, () => updateDemoStore(path, payload));
-  }
-  return updateDemoStore(path, payload);
+async function loadDemoCatalog() {
+  const response = await fetch('/assets/catalog.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error('The grocery catalog could not be loaded.');
+  return response.json();
 }
 
-function updateDemoStore(path, payload) {
-  const current = getDemoState();
+function mergeDemoCatalog(current, catalog) {
+  if (!current) return saveDemoState({ products: catalog, orders: [] });
+  const existingIds = new Set(current.products.map(product => product.id));
+  const additions = catalog.filter(product => !existingIds.has(product.id));
+  if (!additions.length) return current;
+  return saveDemoState({ ...current, products: [...current.products, ...additions] });
+}
+
+async function storeRequest(path = '', payload) {
+  if (mode) {
+    return requestJson(mode + path, payload);
+  }
+
+  let catalog;
+  try {
+    catalog = await (demoCatalogRequest ??= loadDemoCatalog());
+  } catch (error) {
+    demoCatalogRequest = undefined;
+    if (!getDemoState()) throw error;
+  }
+
+  const request = () => {
+    const saved = getDemoState();
+    const current = catalog ? mergeDemoCatalog(saved, catalog) : saved;
+    return path ? updateDemoStore(current, path, payload) : current;
+  };
+  if (navigator.locks) {
+    return navigator.locks.request(`${storageKey}-write`, request);
+  }
+  return request();
+}
+
+async function requestJson(url, payload) {
+  const response = await fetch(url, payload === undefined ? undefined : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message ?? 'The store could not complete your request.');
+  return result;
+}
+
+function showStore(result) {
+  state = result;
+  if (!accountStore) return;
+  account = result.account;
+  cart = account ? result.basket : readStorage(`${storageKey}-basket`, {});
+  $('accountLogin').hidden = Boolean(account);
+  $('accountLogout').hidden = !account;
+  $('accountLogout').title = account ? `Log out of ${account.username}` : '';
+  $('inventoryTitle').textContent = account ? 'Your demo inventory' : 'Inventory';
+}
+
+function writeAccountStore(path, payload) {
+  const accountId = account?.id;
+  const write = pendingWrites.then(async () => {
+    const result = await storeRequest(path, { ...payload, accountId });
+    showStore(result);
+    return result;
+  });
+  pendingWrites = write.catch(() => {});
+  return write;
+}
+
+function updateDemoStore(current, path, payload) {
   if (path === '/stock') {
     const products = current.products.map(product => product.id === payload.id
       ? { ...product, stock: Math.min(stockLimit, Math.max(0, product.stock + payload.delta)) }
@@ -133,6 +189,7 @@ function route() {
   if (hash === 'groceries') $('groceries').scrollIntoView();
   else window.scrollTo(0, 0);
   renderPage();
+  if (hash === 'basket' && !$('basketDialog').open) $('basketDialog').showModal();
 }
 
 function productArt(product, badge = '') {
@@ -186,15 +243,20 @@ function renderInventory() {
   $('inventoryList').innerHTML = products.map(product => `<div class="inventory-row">
     <div><strong>${safe(product.name)}</strong><small>${safe(product.category)} · ${safe(product.unit)}</small></div>
     ${product.stock <= lowLimit ? `<span class="badge ${product.stock ? 'low' : 'neutral'}">${product.stock ? 'Low stock' : 'Out of stock'}</span>` : '<span></span>'}
-    ${quantityControl(product, product.stock, 'stock')}
+    ${accountStore && !account ? `<span>${product.stock} in stock</span>` : quantityControl(product, product.stock, 'stock')}
   </div>`).join('') || '<p class="empty">No products to display.</p>';
 }
 
 function renderOrders() {
-  $('orderList').innerHTML = state.orders.map(order => `<article class="order-card"><div class="order-heading"><div>
+  const guest = accountStore && !account;
+  const orders = guest ? demo?.orders ?? [] : state.orders;
+  const prompt = guest ? `<div class="empty account-prompt"><strong>Log in to view your account orders</strong>
+    ${orders.length ? '<p>Previous guest demo orders from this browser appear below.</p>' : ''}
+    <a class="primary-button" href="/login?next=orders" target="_top">Log in</a></div>` : '';
+  const history = orders.map(order => `<article class="order-card"><div class="order-heading"><div>
     <h2>Order #${safe(order.id)}</h2><p>${safe(new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))} · Pay at pickup</p>
-    </div><strong>${money(order.total)}</strong></div><ul>${order.items.map(item => `<li>${item.quantity} × ${safe(item.name)} · ${money(item.price * item.quantity)}</li>`).join('')}</ul></article>`).join('')
-    || '<div class="empty"><strong>No orders yet</strong>Place an order to see it here.</div>';
+    </div><strong>${money(order.total)}</strong></div><ul>${order.items.map(item => `<li>${item.quantity} × ${safe(item.name)} · ${money(item.price * item.quantity)}</li>`).join('')}</ul></article>`).join('');
+  $('orderList').innerHTML = prompt + (history || (guest ? '' : '<div class="empty"><strong>No orders yet</strong>Place an order to see it here.</div>'));
 }
 
 function getCartProducts() {
@@ -218,9 +280,12 @@ function renderBasket() {
   const total = products.reduce((sum, product) => sum + product.price * cart[product.id], 0);
   const exceeded = products.some(product => cart[product.id] > product.stock);
   const error = basketError || (exceeded ? 'Stock changed. Reduce any unavailable quantities before placing your order.' : '');
+  const checkoutControl = accountStore && !account
+    ? '<a class="primary-button" href="/login?next=basket" target="_top">Log in to place order</a>'
+    : `<button type="button" id="placeOrder" data-action="order" class="primary-button" ${exceeded || placing ? 'disabled' : ''}>${placing ? 'Placing order…' : 'Place order'}</button>`;
   $('basketFooter').innerHTML = `<div class="basket-summary"><div><span>Order total</span><strong>${money(total)}</strong></div><small>Demo checkout · Pay at pickup</small></div>
     ${error ? `<p class="basket-error" role="alert">${safe(error)}</p>` : ''}
-    <button type="button" id="placeOrder" data-action="order" class="primary-button" ${exceeded || placing ? 'disabled' : ''}>${placing ? 'Placing order…' : 'Place order'}</button>`;
+    ${checkoutControl}`;
 }
 
 function renderPage() {
@@ -239,21 +304,24 @@ function focusReplacement(button, action, id, delta, inBasket) {
 }
 
 async function checkout() {
-  if (placing) return;
+  if (placing || (accountStore && !account)) return;
   placing = true;
   basketError = '';
   const lines = getCartProducts().map(product => ({ id: product.id, quantity: cart[product.id] }));
   renderBasket();
   try {
-    state = await storeRequest('/checkout', { lines });
-    cart = {};
-    writeStorage(`${storageKey}-basket`, cart);
+    const result = accountStore ? await writeAccountStore('/checkout', { lines }) : await storeRequest('/checkout', { lines });
+    if (!accountStore) {
+      showStore(result);
+      cart = {};
+      writeStorage(`${storageKey}-basket`, cart);
+    }
     $('basketDialog').close();
     location.hash = 'orders';
-    announce(`Order #${state.placedOrderId} placed.`);
+    announce(`Order #${result.placedOrderId} placed.`);
   } catch (error) {
     basketError = error.message;
-    try { state = await storeRequest(); }
+    try { showStore(await storeRequest()); }
     catch { /* Keep the current basket available for retry. */ }
   } finally {
     placing = false;
@@ -263,7 +331,23 @@ async function checkout() {
 }
 
 for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon);
-$('storeMode').textContent = mode ? 'Local project · Indian rupees' : 'Browser demo · Indian rupees';
+$('storeMode').textContent = mode && !accountStore ? 'Local project · Indian rupees' : 'Demo checkout · Indian rupees';
+if (accountStore) $('accountLogin').hidden = false;
+$('accountLogout').addEventListener('click', async () => {
+  const button = $('accountLogout');
+  button.disabled = true;
+  try {
+    await requestJson('/api/account/logout', { accountId: account.id });
+    try { localStorage.setItem(authEventKey, crypto.randomUUID()); }
+    catch { /* Sign-out also works without local storage. */ }
+    location.replace('/');
+  } catch (error) {
+    button.disabled = false;
+    announce(error.message);
+    try { showStore(await storeRequest()); renderPage(); }
+    catch { /* Keep the error visible when the server cannot be reached. */ }
+  }
+});
 $('searchOpen').addEventListener('click', () => {
   location.hash = 'groceries';
   $('shopPage').hidden = false;
@@ -274,12 +358,19 @@ $('sortInput').addEventListener('change', renderShop);
 $('lowStockOnly').addEventListener('change', renderInventory);
 $('basketOpen').addEventListener('click', () => $('basketDialog').showModal());
 $('basketClose').addEventListener('click', () => $('basketDialog').close());
+$('basketDialog').addEventListener('close', () => {
+  if (location.hash === '#basket') history.replaceState(null, '', location.pathname + location.search);
+});
 $('basketDialog').addEventListener('click', event => {
   if (event.target === $('basketDialog')) $('basketDialog').close();
 });
 window.addEventListener('hashchange', route);
+window.addEventListener('pageshow', event => {
+  if (accountStore && event.persisted) location.reload();
+});
 window.addEventListener('storage', event => {
-  if (event.key === `${storageKey}-basket`) cart = readStorage(event.key, {});
+  if (accountStore && event.key === authEventKey) { location.reload(); return; }
+  if (event.key === `${storageKey}-basket` && !account) cart = readStorage(event.key, {});
   else if (!mode && event.key === `${storageKey}-store`) state = getDemoState();
   else return;
   renderPage();
@@ -301,6 +392,24 @@ document.addEventListener('click', async event => {
   const delta = Number(rawDelta);
   const product = productById(id);
   const inBasket = $('basketDialog').contains(button);
+  if (account && ['cart', 'stock'].includes(action)) {
+    button.disabled = true;
+    try {
+      const path = action === 'cart' ? '/basket' : '/stock';
+      await writeAccountStore(path, { id, delta });
+      basketError = '';
+      renderPage();
+      focusReplacement(button, action, id, delta, inBasket);
+      if (action === 'stock') announce(`${product.name} stock: ${productById(id).stock}`);
+      else if (!inBasket) announce(cart[id] ? `${product.name} in basket: ${cart[id]}` : `${product.name} removed from basket.`);
+    } catch (error) {
+      button.disabled = false;
+      announce(error.message);
+      try { showStore(await storeRequest()); renderPage(); }
+      catch { /* Keep the error visible when the server cannot be reached. */ }
+    }
+    return;
+  }
   if (action === 'cart') {
     const quantity = (cart[id] ?? 0) + delta;
     if (quantity < 0 || (delta > 0 && quantity > product.stock)) return;
@@ -315,7 +424,7 @@ document.addEventListener('click', async event => {
   if (action === 'stock') {
     button.disabled = true;
     try {
-      state = await storeRequest('/stock', { id, delta });
+      showStore(await storeRequest('/stock', { id, delta }));
       renderPage();
       focusReplacement(button, action, id, delta, false);
       announce(`${product.name} stock: ${productById(id).stock}`);
@@ -327,7 +436,7 @@ document.addEventListener('click', async event => {
 });
 
 storeRequest().then(result => {
-  state = result;
+  showStore(result);
   hasLoaded = true;
   route();
 }).catch(error => {

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7f0">
+  <title>{{title}} | Smart Grocery Store</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/store.css?v=4">
+  <script defer src="/assets/account.js"></script>
+</head>
+<body data-account-mode="{{mode}}">
+  <header class="topbar">
+    <div class="wrap account-header">
+      <a class="brand" href="/" aria-label="Smart Grocery Store home"><span>Smart<span>Grocery</span><small>THE EVERYDAY MARKET</small></span></a>
+      <a class="account-link" href="/">Back to Shop</a>
+    </div>
+  </header>
+
+  <main class="wrap account-layout">
+    <div class="account-photo" aria-hidden="true"></div>
+    <section class="account-card" aria-labelledby="accountTitle">
+      <h1 id="accountTitle">{{title}}</h1>
+      <p id="basketImportNote" class="account-hint" hidden>Your guest basket will be added to your account.</p>
+      <form id="accountForm" method="post" action="/api/account/{{mode}}" class="account-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,23}" required>
+        <p id="usernameHint" class="account-hint" hidden>Use 3–24 characters. Letters, numbers, dots, underscores, and hyphens are allowed.</p>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button id="showPassword" type="button" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <p id="passwordHint" class="account-hint" hidden>Use at least 15 characters. A short sentence is easy to remember.</p>
+        <p id="accountError" class="basket-error" role="alert" hidden></p>
+        <button class="primary-button" id="submitAccount" type="submit">{{title}}</button>
+      </form>
+      <p class="account-switch" id="signupLink">New to the store? <a href="/signup">Create an account</a></p>
+      <p class="account-switch" id="loginLink" hidden>Already have an account? <a href="/login">Log in</a></p>
+    </section>
+  </main>
+</body>
+</html>

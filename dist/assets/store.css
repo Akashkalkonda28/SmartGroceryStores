@@ -124,3 +124,27 @@ h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.045em;line-hei
 @media(max-width:1040px){.wrap{width:calc(100% - 56px)}.hero{min-height:330px}.hero-copy{padding-inline:2rem}.main-nav{gap:1.35rem}}
 @media(max-width:760px){.wrap{width:calc(100% - 36px)}.masthead{min-height:66px;gap:.6rem;grid-template-columns:1fr auto}.main-nav{grid-row:2;grid-column:1/-1;justify-content:center;gap:1.7rem;margin-top:-.25rem}.main-nav a{padding:.3rem 0 .65rem}.hero{margin-top:1.15rem;grid-template-columns:1fr 47%;min-height:282px}.hero-copy{padding:1.35rem 0 1.35rem 1.35rem}.hero h1{font-size:clamp(2.2rem,7vw,3.3rem)}.hero-copy>p:not(.eyebrow){font-size:.93rem}.hero-image{background-position:57% center}.groceries{padding-top:1.6rem}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.section-heading{flex-wrap:wrap}.section-heading .filters{width:100%}.search-field{flex:1}.search-field input{width:100%;min-width:60px}}
 @media(max-width:515px){.wrap{width:calc(100% - 28px)}.brand{font-size:1.4rem}.brand-mark{width:34px;height:34px}.brand small{font-size:.55rem}.header-actions{gap:.35rem}.search-button{display:none}.hero{grid-template-columns:1fr;position:relative;min-height:0}.hero-copy{padding:1.35rem 1.15rem 1.2rem}.hero h1{font-size:clamp(2.75rem,11vw,3.65rem)}.hero-copy>p:not(.eyebrow){margin:.72rem 0 .8rem;max-width:270px}.hero-image{min-height:145px;background:linear-gradient(180deg,var(--pink),#ecd0c300 26%),#e8c4b6 url('market-hero.webp') center 56%/cover no-repeat}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.product-info{padding:.65rem .55rem}.product-info h3{font-size:.94rem}.category{font-size:.82rem;min-height:37px;padding:.35rem .62rem}.categories{gap:.37rem}.price{font-size:1.03rem}.old-price{font-size:.75rem}.footer{align-items:flex-start;flex-direction:column}.page-heading{padding:1.3rem}.stats{gap:.4rem}.stats div{padding:.65rem .5rem}.stats p{font-size:.77rem}.inventory-row{gap:.4rem;grid-template-columns:minmax(0,1fr) max-content max-content}.inventory-panel{padding:.75rem}.inventory-heading h2{font-size:1.55rem}}
+
+.account-action,.account-link{white-space:nowrap;font-size:.9rem;font-weight:650}
+.account-action{display:inline-flex;align-items:center;gap:.35rem;background:transparent;border:0;border-radius:8px;padding:.45rem .25rem}
+.account-link{text-decoration:underline;text-underline-offset:.24em}
+.account-header{min-height:77px;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.account-layout{margin-block:clamp(1.5rem,6vw,5rem);max-width:980px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:24px;overflow:hidden;background:var(--white)}
+.account-photo{min-height:100%;background:#e8c4b6 url('market-hero.webp') 67% 50%/cover no-repeat}
+.account-card{padding:clamp(1.3rem,4vw,3.25rem);max-width:100%;min-width:0}
+.account-card h1{font-size:clamp(2.4rem,4.5vw,3.65rem)}
+.account-form{display:grid;gap:.55rem;margin-top:1.4rem}
+.account-form label{font-weight:650;margin-top:.35rem}
+.account-form input{width:100%;min-width:0;min-height:45px;padding:.6rem .72rem;border:1px solid var(--border);border-radius:9px;background:var(--white)}
+.account-hint{color:var(--muted);font-size:.88rem}
+.account-card>.account-hint{margin-top:.7rem}
+.password-field{display:flex;align-items:center;gap:.45rem}
+.password-field button{min-height:45px;padding:.45rem .65rem;background:var(--paper);border:1px solid var(--border);border-radius:9px;font-size:.88rem;font-weight:650}
+.account-form>.primary-button{margin-top:.65rem}
+.account-form>.basket-error{margin:0}
+.account-switch{margin-top:1rem;color:var(--muted);font-size:.92rem}
+.account-switch a{color:var(--green);font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+.account-prompt{margin-bottom:.85rem}
+.account-prompt .primary-button{margin-top:.8rem}
+@media(max-width:640px){.account-layout{grid-template-columns:1fr;max-width:450px}.account-photo{min-height:clamp(125px,37vw,180px);background-position:center 57%}.account-header{min-height:66px}}
+@media(max-width:360px){.account-action [data-icon]{display:none}.account-action{font-size:.83rem}}

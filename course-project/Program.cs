@@ -30,13 +30,21 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<GroceryContext>();
     await db.Database.EnsureCreatedAsync();
-    if (!await db.Products.AnyAsync())
+    var json = await File.ReadAllTextAsync(Path.Combine(storefrontPath, "assets", "catalog.json"));
+    var products = JsonSerializer.Deserialize<List<Product>>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+        ?? throw new InvalidOperationException("The starter catalog is missing.");
+
+    await using var transaction = await db.Database.BeginTransactionAsync();
+    foreach (var product in products)
     {
-        var json = await File.ReadAllTextAsync(Path.Combine(storefrontPath, "assets", "catalog.json"));
-        var products = JsonSerializer.Deserialize<List<Product>>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        db.Products.AddRange(products ?? throw new InvalidOperationException("The starter catalog is missing."));
-        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Products" ("Id", "Name", "Category", "Unit", "Price", "OldPrice", "Stock", "Art", "Pair")
+            VALUES ({product.Id}, {product.Name}, {product.Category}, {product.Unit}, {product.Price},
+                    {product.OldPrice}, {product.Stock}, {product.Art}, {product.Pair})
+            ON CONFLICT ("Id") DO NOTHING
+            """);
     }
+    await transaction.CommitAsync();
 }
 
 app.UseStaticFiles(new StaticFileOptions

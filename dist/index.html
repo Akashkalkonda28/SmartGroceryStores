@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f9f7f0">
   <title>Smart Grocery Store</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/store.css">
-  <script defer src="assets/store.js"></script>
+  <link rel="stylesheet" href="assets/store.css?v=4">
+  <script defer src="assets/store.js?v=4"></script>
 </head>
 <body data-store-api="">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -22,6 +22,8 @@
       </nav>
       <div class="header-actions">
         <button id="searchOpen" class="icon-button search-button" type="button" aria-label="Search groceries" title="Search groceries"><span data-icon="search"></span></button>
+        <a id="accountLogin" class="account-action" href="/login" target="_top" hidden><span data-icon="user"></span> Log in</a>
+        <button id="accountLogout" class="account-action" type="button" hidden><span data-icon="user"></span> Log out</button>
         <button id="basketOpen" class="basket-button" type="button"><span data-icon="basket"></span><span class="basket-label">Basket</span><span id="basketCount" class="basket-count">0</span></button>
       </div>
     </div>

@@ -130,5 +130,203 @@
     "stock": 16,
     "art": 11,
     "pair": 10
+  },
+  {
+    "id": 13,
+    "name": "Royal Gala apples",
+    "category": "Fruits",
+    "unit": "500 g",
+    "price": 119,
+    "oldPrice": 139,
+    "stock": 18,
+    "art": 12,
+    "pair": 12
+  },
+  {
+    "id": 14,
+    "name": "Fresh pomegranate",
+    "category": "Fruits",
+    "unit": "2 pieces",
+    "price": 125,
+    "oldPrice": 0,
+    "stock": 12,
+    "art": 13,
+    "pair": 12
+  },
+  {
+    "id": 15,
+    "name": "Brown potatoes",
+    "category": "Vegetables",
+    "unit": "1 kg",
+    "price": 49,
+    "oldPrice": 0,
+    "stock": 27,
+    "art": 14,
+    "pair": 16
+  },
+  {
+    "id": 16,
+    "name": "Red onions",
+    "category": "Vegetables",
+    "unit": "1 kg",
+    "price": 55,
+    "oldPrice": 0,
+    "stock": 23,
+    "art": 15,
+    "pair": 2
+  },
+  {
+    "id": 17,
+    "name": "Fresh paneer",
+    "category": "Dairy & eggs",
+    "unit": "200 g",
+    "price": 99,
+    "oldPrice": 119,
+    "stock": 14,
+    "art": 16,
+    "pair": 16
+  },
+  {
+    "id": 18,
+    "name": "Salted butter",
+    "category": "Dairy & eggs",
+    "unit": "100 g",
+    "price": 62,
+    "oldPrice": 0,
+    "stock": 5,
+    "art": 17,
+    "pair": 20
+  },
+  {
+    "id": 19,
+    "name": "Toor dal",
+    "category": "Pantry",
+    "unit": "500 g",
+    "price": 99,
+    "oldPrice": 0,
+    "stock": 16,
+    "art": 18,
+    "pair": 7
+  },
+  {
+    "id": 20,
+    "name": "Whole wheat atta",
+    "category": "Pantry",
+    "unit": "1 kg",
+    "price": 65,
+    "oldPrice": 0,
+    "stock": 21,
+    "art": 19,
+    "pair": 17
+  },
+  {
+    "id": 21,
+    "name": "Masala makhana",
+    "category": "Snacks",
+    "unit": "75 g",
+    "price": 89,
+    "oldPrice": 109,
+    "stock": 11,
+    "art": 20,
+    "pair": 9
+  },
+  {
+    "id": 22,
+    "name": "Pink guavas",
+    "category": "Fruits",
+    "unit": "500 g",
+    "price": 69,
+    "oldPrice": 0,
+    "stock": 18,
+    "art": 21,
+    "pair": 27
+  },
+  {
+    "id": 23,
+    "name": "Ripe papaya",
+    "category": "Fruits",
+    "unit": "1 piece",
+    "price": 79,
+    "oldPrice": 89,
+    "stock": 14,
+    "art": 22,
+    "pair": 22
+  },
+  {
+    "id": 24,
+    "name": "Fresh green beans",
+    "category": "Vegetables",
+    "unit": "250 g",
+    "price": 35,
+    "oldPrice": 0,
+    "stock": 22,
+    "art": 23,
+    "pair": 15
+  },
+  {
+    "id": 25,
+    "name": "Green capsicum",
+    "category": "Vegetables",
+    "unit": "250 g",
+    "price": 39,
+    "oldPrice": 0,
+    "stock": 16,
+    "art": 24,
+    "pair": 17
+  },
+  {
+    "id": 26,
+    "name": "Cow ghee",
+    "category": "Dairy & eggs",
+    "unit": "250 g",
+    "price": 229,
+    "oldPrice": 259,
+    "stock": 12,
+    "art": 25,
+    "pair": 20
+  },
+  {
+    "id": 27,
+    "name": "Salted lassi",
+    "category": "Dairy & eggs",
+    "unit": "200 ml",
+    "price": 30,
+    "oldPrice": 0,
+    "stock": 24,
+    "art": 26,
+    "pair": 30
+  },
+  {
+    "id": 28,
+    "name": "Thick poha",
+    "category": "Pantry",
+    "unit": "500 g",
+    "price": 59,
+    "oldPrice": 0,
+    "stock": 19,
+    "art": 27,
+    "pair": 16
+  },
+  {
+    "id": 29,
+    "name": "Cane jaggery",
+    "category": "Pantry",
+    "unit": "500 g",
+    "price": 79,
+    "oldPrice": 0,
+    "stock": 15,
+    "art": 28,
+    "pair": 26
+  },
+  {
+    "id": 30,
+    "name": "Banana chips",
+    "category": "Snacks",
+    "unit": "150 g",
+    "price": 79,
+    "oldPrice": 99,
+    "stock": 20,
+    "art": 29,
+    "pair": 27
   }
 ]

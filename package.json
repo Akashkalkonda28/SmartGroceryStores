@@ -1,0 +1,8 @@
+{
+  "name": "smart-grocery-store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-worker.mjs"
+  }
+}
